@@ -75,6 +75,39 @@ const prompt = ai.definePrompt({
   `,
 });
 
+const generateAudioWithRetry = async (text: string, language: 'en' | 'pa', retries = 3, delay = 1000) => {
+    for (let i = 0; i < retries; i++) {
+        try {
+            const { media: audioMedia } = await ai.generate({
+                model: 'googleai/gemini-2.5-flash-preview-tts',
+                config: {
+                    responseModalities: ['AUDIO'],
+                    speechConfig: {
+                        voiceConfig: {
+                            prebuiltVoiceConfig: { voiceName: language === 'pa' ? 'Algenib' : 'Achernar' },
+                        },
+                    },
+                },
+                prompt: text,
+            });
+
+            if (audioMedia?.url) {
+                const audioBuffer = Buffer.from(
+                    audioMedia.url.substring(audioMedia.url.indexOf(',') + 1),
+                    'base64'
+                );
+                const audioBase64 = await toWav(audioBuffer);
+                return 'data:audio/wav;base64,' + audioBase64;
+            }
+        } catch (error) {
+            if (i === retries - 1) throw error; // Re-throw the last error
+            console.warn(`Audio generation failed, retrying in ${delay}ms... (${i + 1}/${retries})`);
+            await new Promise(res => setTimeout(res, delay));
+        }
+    }
+    throw new Error('Failed to generate audio output after multiple retries.');
+}
+
 const aiPoweredAdvisoryFlow = ai.defineFlow(
   {
     name: 'aiPoweredAdvisoryFlow',
@@ -97,29 +130,7 @@ const aiPoweredAdvisoryFlow = ai.defineFlow(
         textToSynthesize = text;
     }
 
-    const { media: audioMedia } = await ai.generate({
-        model: 'googleai/gemini-2.5-flash-preview-tts',
-        config: {
-            responseModalities: ['AUDIO'],
-            speechConfig: {
-                voiceConfig: {
-                    prebuiltVoiceConfig: { voiceName: language === 'pa' ? 'Algenib' : 'Achernar' },
-                },
-            },
-        },
-        prompt: textToSynthesize,
-    });
-
-    if (!audioMedia?.url) {
-        throw new Error('Failed to generate audio output.');
-    }
-
-    const audioBuffer = Buffer.from(
-        audioMedia.url.substring(audioMedia.url.indexOf(',') + 1),
-        'base64'
-    );
-    const audioBase64 = await toWav(audioBuffer);
-    const audioOutput = 'data:audio/wav;base64,' + audioBase64;
+    const audioOutput = await generateAudioWithRetry(textToSynthesize, language);
 
     return { advice, audioOutput };
   }
