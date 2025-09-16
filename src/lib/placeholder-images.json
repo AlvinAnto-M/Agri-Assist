@@ -1,3 +1,10 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "dashboard-hero",
+      "description": "A vibrant green field under a clear blue sky, representing agriculture and growth.",
+      "imageUrl": "https://picsum.photos/seed/agri1/1200/400",
+      "imageHint": "green field"
+    }
+  ]
 }

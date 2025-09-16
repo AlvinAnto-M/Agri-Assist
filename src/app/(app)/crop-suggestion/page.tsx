@@ -1,0 +1,199 @@
+'use client';
+
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { aiPoweredAdvisory, AiPoweredAdvisoryOutput } from '@/ai/flows/ai-powered-advisory';
+
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Loader2, Sprout } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+
+const formSchema = z.object({
+  region: z.string().min(1, 'Region is required.'),
+  soilType: z.string().min(1, 'Soil type is required.'),
+  soilPh: z.string().min(1, 'Soil pH is required.'),
+  rainfall: z.string().min(1, 'Average rainfall is required.'),
+  weatherData: z.string().min(1, 'Current weather is required.'),
+});
+
+export default function CropSuggestionPage() {
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<AiPoweredAdvisoryOutput | null>(null);
+  const { toast } = useToast();
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      region: '',
+      soilType: '',
+      soilPh: '',
+      rainfall: '',
+      weatherData: '',
+    },
+  });
+
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setLoading(true);
+    setResult(null);
+    try {
+      const input = {
+        ...values,
+        query: 'Based on the provided details, suggest the most suitable crops to grow. Provide a primary suggestion and two alternatives. For each, explain why it is suitable.',
+      };
+      const response = await aiPoweredAdvisory(input);
+      setResult(response);
+    } catch (error) {
+      console.error('Error getting crop suggestion:', error);
+      toast({
+        variant: 'destructive',
+        title: 'An error occurred',
+        description: 'Failed to get crop suggestions from AI. Please try again.',
+      });
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="grid gap-6 md:grid-cols-2">
+      <Card>
+        <CardHeader>
+          <CardTitle className="font-headline">Find the Perfect Crop</CardTitle>
+          <CardDescription>
+            Enter details about your farm, and our AI will suggest the best crops for you to grow.
+          </CardDescription>
+        </CardHeader>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)}>
+            <CardContent className="space-y-4">
+              <FormField
+                control={form.control}
+                name="region"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Region/Location</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., Central Valley, California" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="soilType"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Soil Type</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g., Loam, Clay, Sandy" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="soilPh"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Soil pH</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g., 6.5" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="rainfall"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Average Annual Rainfall</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g., 500mm" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="weatherData"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Typical Weather</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g., Hot summers, mild winters" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </CardContent>
+            <CardFooter>
+              <Button type="submit" disabled={loading}>
+                {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Get Suggestions
+              </Button>
+            </CardFooter>
+          </form>
+        </Form>
+      </Card>
+
+      <Card className="flex flex-col">
+        <CardHeader>
+          <CardTitle className="font-headline">AI Recommendations</CardTitle>
+          <CardDescription>
+            Our AI's top crop picks for your specific conditions will appear here.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex-grow">
+          {loading && (
+            <div className="flex flex-col items-center justify-center h-full text-muted-foreground">
+              <Loader2 className="h-8 w-8 animate-spin mb-4" />
+              <p>Analyzing your farm data...</p>
+            </div>
+          )}
+          {!loading && !result && (
+            <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground p-8 border-2 border-dashed rounded-lg">
+                <Sprout className="h-12 w-12 mb-4" />
+                <p className="font-semibold">Your crop suggestions are waiting.</p>
+                <p className="text-sm">Fill out the form to get started.</p>
+            </div>
+          )}
+          {result && (
+            <div className="prose prose-sm max-w-none dark:prose-invert rounded-lg bg-secondary/30 p-4">
+              <p style={{whiteSpace: 'pre-wrap'}}>{result.advice}</p>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
