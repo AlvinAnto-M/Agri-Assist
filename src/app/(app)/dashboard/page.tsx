@@ -32,10 +32,10 @@ import { Button } from '@/components/ui/button';
 const weatherImage = PlaceHolderImages.find(p => p.id === 'dashboard-hero');
 
 const cropPrices = [
-  { name: 'Wheat', variety: 'Hard Red Winter', market: 'Chicago', price: '$6.50/bushel' },
-  { name: 'Corn', variety: 'No. 2 Yellow', market: 'Omaha', price: '$4.75/bushel' },
-  { name: 'Soybeans', variety: 'No. 1 Yellow', market: 'St. Louis', price: '$13.20/bushel' },
-  { name: 'Cotton', variety: 'Upland', market: 'Memphis', price: '$0.85/lb' },
+  { name: 'Wheat', variety: 'Dara', market: 'Moga', price: '₹2,350/quintal' },
+  { name: 'Paddy (Rice)', variety: 'Grade A', market: 'Amritsar', price: '₹2,203/quintal' },
+  { name: 'Cotton', variety: 'MCU-5', market: 'Bathinda', price: '₹7,000/quintal' },
+  { name: 'Maize', variety: 'Hybrid', market: 'Ludhiana', price: '₹2,200/quintal' },
 ];
 
 const quickActions = [
@@ -51,7 +51,7 @@ export default function DashboardPage() {
           <Image
             src={weatherImage.imageUrl}
             alt={weatherImage.description}
-            data-ai-hint={weatherImage.imageHint}
+            data-ai-hint="punjab farm"
             fill
             className="object-cover"
           />
@@ -70,8 +70,8 @@ export default function DashboardPage() {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
         <Card className="lg:col-span-4">
           <CardHeader>
-            <CardTitle className="font-headline">Real-Time Crop Prices</CardTitle>
-            <CardDescription>Up-to-date market prices for key crops.</CardDescription>
+            <CardTitle className="font-headline">Punjab Crop Prices</CardTitle>
+            <CardDescription>Up-to-date market prices for key crops in Punjab.</CardDescription>
           </CardHeader>
           <CardContent>
             <Table>
@@ -98,7 +98,7 @@ export default function DashboardPage() {
         </Card>
         <Card className="lg:col-span-3">
           <CardHeader>
-            <CardTitle className="font-headline">Weather Forecast</CardTitle>
+            <CardTitle className="font-headline">Weather in Ludhiana</CardTitle>
             <CardDescription>Your local weather for the next 24 hours.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -106,14 +106,14 @@ export default function DashboardPage() {
                 <div className='flex items-center gap-4'>
                     <Sun className="h-10 w-10 text-accent" />
                     <div>
-                        <p className="text-4xl font-bold">28°C</p>
-                        <p className="text-muted-foreground">Sunny</p>
+                        <p className="text-4xl font-bold">32°C</p>
+                        <p className="text-muted-foreground">Clear Sky</p>
                     </div>
                 </div>
                 <div className='text-right space-y-1 text-sm'>
-                    <div className='flex items-center gap-2 justify-end'><Thermometer className='h-4 w-4 text-muted-foreground' /><span>Feels like 30°C</span></div>
-                    <div className='flex items-center gap-2 justify-end'><Droplets className='h-4 w-4 text-muted-foreground' /><span>Humidity: 65%</span></div>
-                    <div className='flex items-center gap-2 justify-end'><Wind className='h-4 w-4 text-muted-foreground' /><span>Wind: 10 km/h</span></div>
+                    <div className='flex items-center gap-2 justify-end'><Thermometer className='h-4 w-4 text-muted-foreground' /><span>Feels like 34°C</span></div>
+                    <div className='flex items-center gap-2 justify-end'><Droplets className='h-4 w-4 text-muted-foreground' /><span>Humidity: 55%</span></div>
+                    <div className='flex items-center gap-2 justify-end'><Wind className='h-4 w-4 text-muted-foreground' /><span>Wind: 8 km/h</span></div>
                 </div>
             </div>
             <div className='grid grid-cols-2 sm:grid-cols-4 gap-2 text-center'>
@@ -121,7 +121,7 @@ export default function DashboardPage() {
                     <div key={time} className='p-2 rounded-md bg-secondary/30'>
                         <p className='text-sm font-medium'>{time}</p>
                         <Cloud className='h-6 w-6 mx-auto my-1 text-primary' />
-                        <p className='text-sm text-muted-foreground'>{28 - i}°C</p>
+                        <p className='text-sm text-muted-foreground'>{32 - i * 2}°C</p>
                     </div>
                 ))}
             </div>

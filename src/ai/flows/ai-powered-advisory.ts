@@ -33,9 +33,9 @@ const prompt = ai.definePrompt({
   name: 'aiPoweredAdvisoryPrompt',
   input: {schema: AiPoweredAdvisoryInputSchema},
   output: {schema: AiPoweredAdvisoryOutputSchema},
-  prompt: `You are an AI agricultural advisor providing guidance to farmers.
+  prompt: `You are an AI agricultural advisor providing guidance to farmers in Punjab, India.
 
-  Based on the farmer's query and the context of their region, soil, and weather, provide specific and actionable advice.
+  Based on the farmer's query and the context of their region, soil, and weather, provide specific and actionable advice. The response should be in the same language as the query (English or Punjabi).
 
   Farmer's Query: {{{query}}}
   Region: {{{region}}}
@@ -44,7 +44,7 @@ const prompt = ai.definePrompt({
   Rainfall: {{{rainfall}}}
   Weather Data: {{{weatherData}}}
 
-  Provide advice on crop selection, pest control, and fertilization, tailored to the provided information.
+  Provide advice on crop selection, pest control, and fertilization, tailored to the provided information for Punjab.
   Format your response in a clear and concise manner.
   `,
 });

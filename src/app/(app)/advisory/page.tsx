@@ -79,7 +79,7 @@ export default function AiAdvisoryPage() {
         <CardHeader>
           <CardTitle className="font-headline">AI-Powered Advisory</CardTitle>
           <CardDescription>
-            Ask our AI assistant anything about farming. Provide as much context as you can for the best advice.
+            Ask our AI assistant anything about farming in Punjab. Provide as much context as you can for the best advice.
           </CardDescription>
         </CardHeader>
         <Form {...form}>
@@ -93,7 +93,7 @@ export default function AiAdvisoryPage() {
                     <FormLabel>Your Question</FormLabel>
                     <FormControl>
                       <Textarea
-                        placeholder="e.g., What is the best way to control aphids on my corn crop this season?"
+                        placeholder="e.g., ਕਣਕ ਦੀ ਫਸਲ ਤੇ ਇਸ ਮੌਸਮ ਵਿੱਚ ਤੇਲੇ ਨੂੰ ਕਿਵੇਂ ਕਾਬੂ ਕਰੀਏ?"
                         {...field}
                       />
                     </FormControl>
@@ -107,9 +107,9 @@ export default function AiAdvisoryPage() {
                 name="region"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Region/Location</FormLabel>
+                    <FormLabel>Region/Location in Punjab</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., Central Valley, California" {...field} />
+                      <Input placeholder="e.g., Malwa, Doaba" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -124,7 +124,7 @@ export default function AiAdvisoryPage() {
                     <FormItem>
                       <FormLabel>Soil Type</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g., Loam, Clay, Sandy" {...field} />
+                        <Input placeholder="e.g., Retli, Chikni" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -137,7 +137,7 @@ export default function AiAdvisoryPage() {
                     <FormItem>
                       <FormLabel>Soil pH</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g., 6.5" {...field} />
+                        <Input placeholder="e.g., 7.5" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -153,7 +153,7 @@ export default function AiAdvisoryPage() {
                     <FormItem>
                       <FormLabel>Average Annual Rainfall</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g., 500mm" {...field} />
+                        <Input placeholder="e.g., 650mm" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -166,7 +166,7 @@ export default function AiAdvisoryPage() {
                     <FormItem>
                       <FormLabel>Current Weather / Forecast</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g., Sunny, 30°C, chance of rain tomorrow" {...field} />
+                        <Input placeholder="e.g., Sunny, 32°C, chance of rain tomorrow" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

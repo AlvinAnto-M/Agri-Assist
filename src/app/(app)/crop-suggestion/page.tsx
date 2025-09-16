@@ -58,7 +58,7 @@ export default function CropSuggestionPage() {
     try {
       const input = {
         ...values,
-        query: 'Based on the provided details, suggest the most suitable crops to grow. Provide a primary suggestion and two alternatives. For each, explain why it is suitable.',
+        query: 'Based on the provided details for a farm in Punjab, India, suggest the most suitable crops to grow. Provide a primary suggestion and two alternatives. For each, explain why it is suitable for the specified conditions in Punjab.',
       };
       const response = await aiPoweredAdvisory(input);
       setResult(response);
@@ -80,7 +80,7 @@ export default function CropSuggestionPage() {
         <CardHeader>
           <CardTitle className="font-headline">Find the Perfect Crop</CardTitle>
           <CardDescription>
-            Enter details about your farm, and our AI will suggest the best crops for you to grow.
+            Enter details about your farm in Punjab, and our AI will suggest the best crops for you to grow.
           </CardDescription>
         </CardHeader>
         <Form {...form}>
@@ -91,9 +91,9 @@ export default function CropSuggestionPage() {
                 name="region"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Region/Location</FormLabel>
+                    <FormLabel>Region in Punjab</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., Central Valley, California" {...field} />
+                      <Input placeholder="e.g., Malwa, Doaba, Majha" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -107,7 +107,7 @@ export default function CropSuggestionPage() {
                     <FormItem>
                       <FormLabel>Soil Type</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g., Loam, Clay, Sandy" {...field} />
+                        <Input placeholder="e.g., Alluvial, Sandy, Loamy" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -120,7 +120,7 @@ export default function CropSuggestionPage() {
                     <FormItem>
                       <FormLabel>Soil pH</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g., 6.5" {...field} />
+                        <Input placeholder="e.g., 7.2" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -135,7 +135,7 @@ export default function CropSuggestionPage() {
                     <FormItem>
                       <FormLabel>Average Annual Rainfall</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g., 500mm" {...field} />
+                        <Input placeholder="e.g., 650mm" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -148,7 +148,7 @@ export default function CropSuggestionPage() {
                     <FormItem>
                       <FormLabel>Typical Weather</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g., Hot summers, mild winters" {...field} />
+                        <Input placeholder="e.g., Hot summers, cold winters" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
