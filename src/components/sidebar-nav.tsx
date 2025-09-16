@@ -10,6 +10,7 @@ import {
   Leaf,
   MessagesSquare,
   Sprout,
+  Users,
 } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
@@ -22,6 +23,7 @@ const navItems = [
   { href: '/soil-health', label: 'Soil Health', icon: HeartPulse },
   { href: '/calendar', label: 'Calendar', icon: Calendar },
   { href: '/advisory', label: 'AI Advisory', icon: MessagesSquare },
+  { href: '/community', label: 'Community', icon: Users },
 ];
 
 export function SidebarNav() {
