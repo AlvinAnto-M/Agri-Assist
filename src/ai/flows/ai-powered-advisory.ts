@@ -75,7 +75,7 @@ const prompt = ai.definePrompt({
   `,
 });
 
-const generateAudioWithRetry = async (text: string, language: 'en' | 'pa', retries = 3, delay = 1000) => {
+const generateAudioWithRetry = async (text: string, language: 'en' | 'pa', retries = 3, delay = 1000): Promise<string> => {
     for (let i = 0; i < retries; i++) {
         try {
             const { media: audioMedia } = await ai.generate({
@@ -100,12 +100,15 @@ const generateAudioWithRetry = async (text: string, language: 'en' | 'pa', retri
                 return 'data:audio/wav;base64,' + audioBase64;
             }
         } catch (error) {
-            if (i === retries - 1) throw error; // Re-throw the last error
-            console.warn(`Audio generation failed, retrying in ${delay}ms... (${i + 1}/${retries})`);
+            console.error(`Audio generation failed (attempt ${i + 1}/${retries}):`, error);
+            if (i === retries - 1) {
+                console.error('All retries for audio generation failed.');
+                return ''; // Return empty string on final failure
+            }
             await new Promise(res => setTimeout(res, delay));
         }
     }
-    throw new Error('Failed to generate audio output after multiple retries.');
+    return ''; // Should not be reached, but for safety
 }
 
 const aiPoweredAdvisoryFlow = ai.defineFlow(
