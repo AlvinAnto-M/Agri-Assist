@@ -28,6 +28,7 @@ import {
 } from '@/components/ui/form';
 import { Loader2, MessagesSquare } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { useLanguage } from '@/hooks/use-language';
 
 const formSchema = z.object({
   query: z.string().min(10, 'Please describe your question in more detail.'),
@@ -42,6 +43,7 @@ export default function AiAdvisoryPage() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<AiPoweredAdvisoryOutput | null>(null);
   const { toast } = useToast();
+  const { language } = useLanguage();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -59,7 +61,7 @@ export default function AiAdvisoryPage() {
     setLoading(true);
     setResult(null);
     try {
-      const response = await aiPoweredAdvisory(values);
+      const response = await aiPoweredAdvisory({...values, language});
       setResult(response);
     } catch (error) {
       console.error('Error getting AI advisory:', error);
@@ -207,8 +209,15 @@ export default function AiAdvisoryPage() {
             </div>
           )}
           {result && (
-            <div className="prose prose-sm max-w-none dark:prose-invert rounded-lg bg-secondary/30 p-4">
-               <p style={{whiteSpace: 'pre-wrap'}}>{result.advice}</p>
+            <div className="space-y-4">
+              {result.audioOutput && (
+                <audio controls src={result.audioOutput} className="w-full h-10">
+                  Your browser does not support the audio element.
+                </audio>
+              )}
+              <div className="prose prose-sm max-w-none dark:prose-invert rounded-lg bg-secondary/30 p-4">
+                <p style={{whiteSpace: 'pre-wrap'}}>{result.advice}</p>
+              </div>
             </div>
           )}
         </CardContent>

@@ -9,6 +9,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import wav from 'wav';
 
 const AiPoweredAdvisoryInputSchema = z.object({
   query: z.string().describe('The farmer’s question or request for advice.'),
@@ -17,11 +18,13 @@ const AiPoweredAdvisoryInputSchema = z.object({
   soilPh: z.string().describe('The pH of the soil on the farm.'),
   rainfall: z.string().describe('The average rainfall in the region.'),
   weatherData: z.string().describe('Current weather conditions and forecast for the region.'),
+  language: z.enum(['en', 'pa']).describe('The language for the output audio.'),
 });
 export type AiPoweredAdvisoryInput = z.infer<typeof AiPoweredAdvisoryInputSchema>;
 
 const AiPoweredAdvisoryOutputSchema = z.object({
   advice: z.string().describe('AI-generated advice on crop selection, pest control, and fertilization based on the input context.'),
+  audioOutput: z.string().describe('Audio output of the advice in the selected language.'),
 });
 export type AiPoweredAdvisoryOutput = z.infer<typeof AiPoweredAdvisoryOutputSchema>;
 
@@ -29,13 +32,36 @@ export async function aiPoweredAdvisory(input: AiPoweredAdvisoryInput): Promise<
   return aiPoweredAdvisoryFlow(input);
 }
 
+const toWav = async (
+    pcmData: Buffer,
+    channels = 1,
+    rate = 24000,
+    sampleWidth = 2
+  ): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const writer = new wav.Writer({
+        channels,
+        sampleRate: rate,
+        bitDepth: sampleWidth * 8,
+      });
+  
+      let bufs: any[] = [];
+      writer.on('error', reject);
+      writer.on('data', (d) => bufs.push(d));
+      writer.on('end', () => resolve(Buffer.concat(bufs).toString('base64')));
+  
+      writer.write(pcmData);
+      writer.end();
+    });
+  }
+
 const prompt = ai.definePrompt({
   name: 'aiPoweredAdvisoryPrompt',
   input: {schema: AiPoweredAdvisoryInputSchema},
-  output: {schema: AiPoweredAdvisoryOutputSchema},
+  output: {schema: z.object({advice: z.string()})},
   prompt: `You are an AI agricultural advisor providing guidance to farmers in Punjab, India.
 
-  Based on the farmer's query and the context of their region, soil, and weather, provide specific and actionable advice. The response should be in the same language as the query (English or Punjabi).
+  Based on the farmer's query and the context of their region, soil, and weather, provide specific and actionable advice. The response should be in the same language as the query (English or Punjabi). The response should be concise, informative, and easy to understand, avoiding overly long paragraphs.
 
   Farmer's Query: {{{query}}}
   Region: {{{region}}}
@@ -57,6 +83,44 @@ const aiPoweredAdvisoryFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await prompt(input);
-    return output!;
+    if (!output) {
+        throw new Error('Failed to get advice.');
+    }
+    const { advice } = output;
+    const { language } = input;
+
+    let textToSynthesize = advice;
+    if (language === 'pa') {
+        const {text} = await ai.generate({
+            prompt: `Translate the following text to Punjabi: "${advice}"`
+        });
+        textToSynthesize = text;
+    }
+
+    const { media: audioMedia } = await ai.generate({
+        model: 'googleai/gemini-2.5-flash-preview-tts',
+        config: {
+            responseModalities: ['AUDIO'],
+            speechConfig: {
+                voiceConfig: {
+                    prebuiltVoiceConfig: { voiceName: language === 'pa' ? 'Algenib' : 'Achernar' },
+                },
+            },
+        },
+        prompt: textToSynthesize,
+    });
+
+    if (!audioMedia?.url) {
+        throw new Error('Failed to generate audio output.');
+    }
+
+    const audioBuffer = Buffer.from(
+        audioMedia.url.substring(audioMedia.url.indexOf(',') + 1),
+        'base64'
+    );
+    const audioBase64 = await toWav(audioBuffer);
+    const audioOutput = 'data:audio/wav;base64,' + audioBase64;
+
+    return { advice, audioOutput };
   }
 );

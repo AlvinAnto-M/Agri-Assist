@@ -29,6 +29,7 @@ import {
 import { HeartPulse, Loader2, Upload } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
+import { useLanguage } from '@/hooks/use-language';
 
 const formSchema = z.object({
   analysisResults: z.string().min(10, 'Please provide detailed analysis results.'),
@@ -40,6 +41,7 @@ export default function SoilHealthPage() {
   const [result, setResult] = useState<SoilHealthRecommendationsOutput | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const { toast } = useToast();
+  const { language } = useLanguage();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -67,7 +69,7 @@ export default function SoilHealthPage() {
     setLoading(true);
     setResult(null);
     try {
-      const response = await getSoilHealthRecommendations(values);
+      const response = await getSoilHealthRecommendations({...values, language});
       setResult(response);
     } catch (error) {
       console.error('Error getting soil health recommendations:', error);
@@ -170,8 +172,15 @@ export default function SoilHealthPage() {
             </div>
           )}
           {result && (
-            <div className="prose prose-sm max-w-none dark:prose-invert rounded-lg bg-secondary/30 p-4">
-              <p style={{whiteSpace: 'pre-wrap'}}>{result.recommendations}</p>
+            <div className="space-y-4">
+              {result.audioOutput && (
+                <audio controls src={result.audioOutput} className="w-full h-10">
+                  Your browser does not support the audio element.
+                </audio>
+              )}
+              <div className="prose prose-sm max-w-none dark:prose-invert rounded-lg bg-secondary/30 p-4">
+                <p style={{whiteSpace: 'pre-wrap'}}>{result.recommendations}</p>
+              </div>
             </div>
           )}
         </CardContent>

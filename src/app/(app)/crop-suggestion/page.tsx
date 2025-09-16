@@ -27,6 +27,7 @@ import {
 } from '@/components/ui/form';
 import { Loader2, Sprout } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { useLanguage } from '@/hooks/use-language';
 
 const formSchema = z.object({
   region: z.string().min(1, 'Region is required.'),
@@ -40,6 +41,7 @@ export default function CropSuggestionPage() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<AiPoweredAdvisoryOutput | null>(null);
   const { toast } = useToast();
+  const { language } = useLanguage();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -58,6 +60,7 @@ export default function CropSuggestionPage() {
     try {
       const input = {
         ...values,
+        language,
         query: 'Based on the provided details for a farm in Punjab, India, suggest the most suitable crops to grow. Provide a primary suggestion and two alternatives. For each, explain why it is suitable for the specified conditions in Punjab.',
       };
       const response = await aiPoweredAdvisory(input);
@@ -188,8 +191,15 @@ export default function CropSuggestionPage() {
             </div>
           )}
           {result && (
-            <div className="prose prose-sm max-w-none dark:prose-invert rounded-lg bg-secondary/30 p-4">
-              <p style={{whiteSpace: 'pre-wrap'}}>{result.advice}</p>
+            <div className="space-y-4">
+              {result.audioOutput && (
+                <audio controls src={result.audioOutput} className="w-full h-10">
+                  Your browser does not support the audio element.
+                </audio>
+              )}
+              <div className="prose prose-sm max-w-none dark:prose-invert rounded-lg bg-secondary/30 p-4">
+                <p style={{whiteSpace: 'pre-wrap'}}>{result.advice}</p>
+              </div>
             </div>
           )}
         </CardContent>
