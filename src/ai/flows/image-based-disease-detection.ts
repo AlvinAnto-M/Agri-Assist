@@ -9,6 +9,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import wav from 'wav';
 
 const DetectDiseaseInputSchema = z.object({
   photoDataUri: z
@@ -16,12 +17,15 @@ const DetectDiseaseInputSchema = z.object({
     .describe(
       "A photo of the crop, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
     ),
+  language: z.enum(['en', 'pa']).describe('The language for the output audio.'),
 });
 export type DetectDiseaseInput = z.infer<typeof DetectDiseaseInputSchema>;
 
 const DetectDiseaseOutputSchema = z.object({
   diseaseDiagnosis: z.string().describe('The diagnosis of potential diseases.'),
   soilRecommendations: z.string().describe('Recommendations for soil health.'),
+  recoveryImage: z.string().describe('An image of the plant after disease recovery.'),
+  audioOutput: z.string().describe('Audio output of the diagnosis and recommendations in the selected language.'),
 });
 export type DetectDiseaseOutput = z.infer<typeof DetectDiseaseOutputSchema>;
 
@@ -31,14 +35,44 @@ export async function detectDisease(input: DetectDiseaseInput): Promise<DetectDi
 
 const prompt = ai.definePrompt({
   name: 'detectDiseasePrompt',
-  input: {schema: DetectDiseaseInputSchema},
-  output: {schema: DetectDiseaseOutputSchema},
+  input: {schema: z.object({ photoDataUri: z.string() })},
+  output: {schema: z.object({
+    diseaseDiagnosis: z.string().describe('The diagnosis of potential diseases.'),
+    soilRecommendations: z.string().describe('Recommendations for soil health.'),
+  })},
   prompt: `You are an expert in crop diseases and soil health.
 
   Analyze the image and provide a diagnosis of potential diseases and recommendations for soil health.
 
   Image: {{media url=photoDataUri}}`,
 });
+
+async function toWav(
+  pcmData: Buffer,
+  channels = 1,
+  rate = 24000,
+  sampleWidth = 2
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const writer = new wav.Writer({
+      channels,
+      sampleRate: rate,
+      bitDepth: sampleWidth * 8,
+    });
+
+    let bufs = [] as any[];
+    writer.on('error', reject);
+    writer.on('data', function (d) {
+      bufs.push(d);
+    });
+    writer.on('end', function () {
+      resolve(Buffer.concat(bufs).toString('base64'));
+    });
+
+    writer.write(pcmData);
+    writer.end();
+  });
+}
 
 const detectDiseaseFlow = ai.defineFlow(
   {
@@ -47,7 +81,71 @@ const detectDiseaseFlow = ai.defineFlow(
     outputSchema: DetectDiseaseOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
-    return output!;
+    const { photoDataUri, language } = input;
+    
+    // Step 1: Get text diagnosis
+    const { output: textOutput } = await prompt({ photoDataUri });
+    if (!textOutput) {
+      throw new Error('Failed to get text diagnosis.');
+    }
+    const { diseaseDiagnosis, soilRecommendations } = textOutput;
+
+    // Step 2: Generate recovery image
+    const { media: recoveryMedia } = await ai.generate({
+      model: 'googleai/gemini-2.5-flash-image-preview',
+      prompt: [
+        { media: { url: photoDataUri } },
+        { text: 'Generate an image of this plant fully recovered and healthy.' },
+      ],
+      config: {
+        responseModalities: ['TEXT', 'IMAGE'],
+      },
+    });
+
+    if (!recoveryMedia?.url) {
+      throw new Error('Failed to generate recovery image.');
+    }
+    const recoveryImage = recoveryMedia.url;
+    
+    // Step 3: Generate audio output
+    const textToSynthesize = `Disease Diagnosis: ${diseaseDiagnosis}. Soil Recommendations: ${soilRecommendations}.`;
+    let translatedText = textToSynthesize;
+
+    if (language === 'pa') {
+      const {text} = await ai.generate({
+        prompt: `Translate the following text to Punjabi: "${textToSynthesize}"`
+      });
+      translatedText = text;
+    }
+
+    const { media: audioMedia } = await ai.generate({
+        model: 'googleai/gemini-2.5-flash-preview-tts',
+        config: {
+            responseModalities: ['AUDIO'],
+            speechConfig: {
+                voiceConfig: {
+                    prebuiltVoiceConfig: { voiceName: language === 'pa' ? 'Algenib' : 'Achernar' }, // Example voices
+                },
+            },
+        },
+        prompt: translatedText,
+    });
+
+    if (!audioMedia?.url) {
+        throw new Error('Failed to generate audio output.');
+    }
+    const audioBuffer = Buffer.from(
+      audioMedia.url.substring(audioMedia.url.indexOf(',') + 1),
+      'base64'
+    );
+    const audioBase64 = await toWav(audioBuffer);
+    const audioOutput = 'data:audio/wav;base64,' + audioBase64;
+
+    return {
+      diseaseDiagnosis,
+      soilRecommendations,
+      recoveryImage,
+      audioOutput,
+    };
   }
 );

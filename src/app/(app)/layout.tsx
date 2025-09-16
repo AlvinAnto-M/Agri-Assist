@@ -1,3 +1,5 @@
+'use client';
+
 import { AppLogo } from '@/components/app-logo';
 import { SidebarNav } from '@/components/sidebar-nav';
 import { Button } from '@/components/ui/button';
@@ -5,12 +7,19 @@ import {
   Sheet,
   SheetContent,
   SheetTrigger,
-  SheetClose,
 } from '@/components/ui/sheet';
-import { Menu } from 'lucide-react';
+import { Menu, Languages } from 'lucide-react';
 import Link from 'next/link';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { useState } from 'react';
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
+  const [language, setLanguage] = useState('English');
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
       <div className="hidden border-r bg-card md:block">
@@ -44,8 +53,19 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <div className="md:hidden">
             <AppLogo />
           </div>
-          <div className='w-full flex-1'>
-            {/* Can add search or other header items here */}
+          <div className='w-full flex-1 flex justify-end'>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline">
+                  <Languages className="mr-2 h-4 w-4" />
+                  {language}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem onSelect={() => setLanguage('English')}>English</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setLanguage('Punjabi')}>Punjabi</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </header>
         <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6 bg-background overflow-auto">

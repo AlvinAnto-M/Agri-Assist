@@ -5,15 +5,17 @@ import { detectDisease, DetectDiseaseOutput } from '@/ai/flows/image-based-disea
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { HeartPulse, Leaf, Loader2, Upload } from 'lucide-react';
+import { HeartPulse, Leaf, Loader2, Upload, Languages, Ear, Volume2, Recycle } from 'lucide-react';
 import Image from 'next/image';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Label } from '@/components/ui/label';
 
 export default function DiseaseDetectionPage() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<DetectDiseaseOutput | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
+  const [language, setLanguage] = useState<'en' | 'pa'>('en');
   const { toast } = useToast();
 
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -28,7 +30,7 @@ export default function DiseaseDetectionPage() {
       const photoDataUri = reader.result as string;
       setPreview(photoDataUri);
       try {
-        const output = await detectDisease({ photoDataUri });
+        const output = await detectDisease({ photoDataUri, language });
         setResult(output);
       } catch (error) {
         console.error("Error detecting disease:", error);
@@ -44,11 +46,29 @@ export default function DiseaseDetectionPage() {
     };
     reader.readAsDataURL(file);
   };
+  
+  const handleLanguageChange = (lang: 'en' | 'pa') => {
+    setLanguage(lang);
+    if(preview) {
+        // re-run analysis if image is already present
+        handleFileChange({ target: { files: [dataURLtoFile(preview, 'crop.jpg')] } } as any);
+    }
+  }
+  
+  // Helper to convert data URL to File object
+  const dataURLtoFile = (dataurl: string, filename: string) => {
+    var arr = dataurl.split(','), mime = arr[0].match(/:(.*?);/)?.[1],
+        bstr = atob(arr[1]), n = bstr.length, u8arr = new Uint8Array(n);
+    while(n--){
+        u8arr[n] = bstr.charCodeAt(n);
+    }
+    return new File([u8arr], filename, {type:mime});
+  }
+
 
   const handleReset = () => {
     setPreview(null);
     setResult(null);
-    // Reset file input
     const fileInput = document.getElementById('crop-image-upload') as HTMLInputElement;
     if (fileInput) fileInput.value = '';
   }
@@ -57,10 +77,27 @@ export default function DiseaseDetectionPage() {
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle className="font-headline">Image-Based Disease Detection</CardTitle>
-          <CardDescription>
-            Upload a photo of a crop leaf or plant, and our AI will analyze it for potential diseases and soil issues.
-          </CardDescription>
+          <div className="flex justify-between items-start">
+            <div>
+              <CardTitle className="font-headline">Image-Based Disease Detection</CardTitle>
+              <CardDescription>
+                Upload a crop photo for AI analysis. Get diagnosis, recovery visuals, and audio feedback.
+              </CardDescription>
+            </div>
+             <div className="flex items-center gap-4">
+                <Languages className="h-5 w-5 text-muted-foreground"/>
+                <RadioGroup value={language} onValueChange={(value) => handleLanguageChange(value as 'en' | 'pa')} className="flex gap-4">
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="en" id="en" />
+                    <Label htmlFor="en">English</Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="pa" id="pa" />
+                    <Label htmlFor="pa">Punjabi</Label>
+                  </div>
+                </RadioGroup>
+              </div>
+          </div>
         </CardHeader>
         <CardContent>
             {!preview && (
@@ -81,13 +118,28 @@ export default function DiseaseDetectionPage() {
             {preview && (
                 <div className="grid gap-6 md:grid-cols-2">
                     <div className="space-y-4">
-                        <div className="relative aspect-video w-full overflow-hidden rounded-lg border">
-                            <Image src={preview} alt="Crop preview" fill className="object-cover" />
+                        <div className="grid grid-cols-2 gap-4">
+                            <div>
+                                <Label className="text-muted-foreground text-center block mb-2">Diseased Plant</Label>
+                                <div className="relative aspect-square w-full overflow-hidden rounded-lg border">
+                                    <Image src={preview} alt="Crop preview" fill className="object-cover" />
+                                </div>
+                            </div>
+                            <div>
+                                <Label className="text-muted-foreground text-center block mb-2">Healthy Plant</Label>
+                                <div className="relative aspect-square w-full overflow-hidden rounded-lg border bg-secondary">
+                                {loading && !result && <div className="flex items-center justify-center h-full"><Loader2 className="h-8 w-8 animate-spin text-muted-foreground" /></div> }
+                                {result?.recoveryImage && <Image src={result.recoveryImage} alt="Recovered crop" fill className="object-cover" />}
+                                </div>
+                            </div>
                         </div>
-                        <Button onClick={handleReset} variant="outline" className="w-full" disabled={loading}>Upload another image</Button>
+                        <Button onClick={handleReset} variant="outline" className="w-full" disabled={loading}>
+                            <Recycle className="mr-2"/>
+                            Analyze Another Image
+                        </Button>
                     </div>
                     <div className="space-y-4">
-                        {loading && (
+                        {loading && !result && (
                             <div className="flex flex-col items-center justify-center h-full text-muted-foreground rounded-lg bg-secondary/30 p-4">
                                 <Loader2 className="h-8 w-8 animate-spin mb-4" />
                                 <p>AI is analyzing the image...</p>
@@ -97,9 +149,18 @@ export default function DiseaseDetectionPage() {
                         {result && (
                             <div className='space-y-4'>
                                 <Card>
-                                    <CardHeader className="flex-row items-center gap-4 space-y-0">
-                                        <Leaf className="h-6 w-6 text-primary" />
-                                        <CardTitle className="font-headline text-lg m-0">Disease Diagnosis</CardTitle>
+                                    <CardHeader className="pb-2">
+                                        <div className="flex items-center justify-between">
+                                            <div className="flex items-center gap-4">
+                                                <Leaf className="h-6 w-6 text-primary" />
+                                                <CardTitle className="font-headline text-lg m-0">Disease Diagnosis</CardTitle>
+                                            </div>
+                                            {result.audioOutput && (
+                                                <audio controls src={result.audioOutput} className="h-8">
+                                                    Your browser does not support the audio element.
+                                                </audio>
+                                            )}
+                                        </div>
                                     </CardHeader>
                                     <CardContent>
                                         <p className="text-sm">{result.diseaseDiagnosis}</p>

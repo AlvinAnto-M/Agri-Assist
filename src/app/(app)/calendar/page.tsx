@@ -13,7 +13,13 @@ const agriculturalEvents: CalendarEvent[] = [
   { date: new Date(2024, 9, 5), title: 'Fertilizer Application', description: 'Apply nitrogen-based fertilizers for winter crops.', crop: 'General', color: 'bg-blue-500' },
   { date: new Date(2024, 9, 12), title: 'Pest Scouting for Soybeans', description: 'Check soybean fields for common pests like aphids.', crop: 'Soybeans', color: 'bg-red-500' },
   { date: new Date(2024, 9, 25), title: 'Cover Crop Seeding', description: 'Plant cover crops like rye or clover to improve soil health over winter.', crop: 'General', color: 'bg-purple-500' },
-  { date: new Date(2024, 8, 15), title: 'Secondary Event', description: 'Another event on the same day.', crop: 'General', color: 'bg-indigo-500' }
+  { date: new Date(2024, 8, 15), title: 'Secondary Event', description: 'Another event on the same day.', crop: 'General', color: 'bg-indigo-500' },
+  // Punjab-specific events
+  { date: new Date(new Date().getFullYear(), 3, 13), title: 'Vaisakhi (Baisakhi)', description: 'Marks the spring harvest festival for winter crops like wheat.', crop: 'Wheat', color: 'bg-orange-500' },
+  { date: new Date(new Date().getFullYear(), 5, 15), title: 'Paddy (Rice) Sowing Starts', description: 'Start of the sowing season for the Kharif rice crop.', crop: 'Rice', color: 'bg-teal-500' },
+  { date: new Date(new Date().getFullYear(), 9, 1), title: 'Paddy (Rice) Harvesting Starts', description: 'Beginning of the rice harvest season.', crop: 'Rice', color: 'bg-amber-500' },
+  { date: new Date(new Date().getFullYear(), 10, 1), title: 'Wheat Sowing Starts', description: 'Optimal window for sowing the Rabi wheat crop begins.', crop: 'Wheat', color: 'bg-lime-600' },
+  { date: new Date(new Date().getFullYear(), 0, 13), title: 'Lohri', description: 'Celebrates the passing of the winter solstice and the harvest of Rabi crops.', crop: 'General', color: 'bg-red-600' }
 ];
 
 export default function CalendarPage() {
