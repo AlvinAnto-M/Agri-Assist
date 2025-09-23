@@ -130,6 +130,7 @@ const soilHealthRecommendationsFlow = ai.defineFlow(
     let textToSynthesize = recommendations;
     if (language === 'pa') {
         const {text} = await ai.generate({
+            model: 'googleai/gemini-2.5-flash',
             prompt: `Translate the following text to Punjabi: "${recommendations}"`
         });
         textToSynthesize = text;
