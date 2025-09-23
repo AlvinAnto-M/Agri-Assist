@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { aiPoweredAdvisory, AiPoweredAdvisoryOutput } from '@/ai/flows/ai-powered-advisory';
+import { getCropSuggestion, CropSuggestionOutput } from '@/ai/flows/crop-suggestion';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -16,7 +16,6 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import {
   Form,
   FormControl,
@@ -39,7 +38,7 @@ const formSchema = z.object({
 
 export default function CropSuggestionPage() {
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<AiPoweredAdvisoryOutput | null>(null);
+  const [result, setResult] = useState<CropSuggestionOutput | null>(null);
   const { toast } = useToast();
   const { language } = useLanguage();
 
@@ -58,12 +57,7 @@ export default function CropSuggestionPage() {
     setLoading(true);
     setResult(null);
     try {
-      const input = {
-        ...values,
-        language,
-        query: 'Based on the provided details for a farm in Punjab, India, suggest the most suitable crops to grow. Provide a primary suggestion and two alternatives. For each, explain why it is suitable for the specified conditions in Punjab.',
-      };
-      const response = await aiPoweredAdvisory(input);
+      const response = await getCropSuggestion({...values, language});
       setResult(response);
     } catch (error) {
       console.error('Error getting crop suggestion:', error);
@@ -198,7 +192,7 @@ export default function CropSuggestionPage() {
                 </audio>
               )}
               <div className="prose prose-sm max-w-none dark:prose-invert rounded-lg bg-secondary/30 p-4">
-                <p style={{whiteSpace: 'pre-wrap'}}>{result.advice}</p>
+                <p style={{whiteSpace: 'pre-wrap'}}>{result.suggestion}</p>
               </div>
             </div>
           )}
