@@ -132,20 +132,24 @@ const detectDiseaseFlow = ai.defineFlow(
     const { diseaseDiagnosis, pesticideRecommendation, soilRecommendations } = textOutput;
 
     // Step 2: Generate recovery image
-    const { media: recoveryMedia } = await ai.generate({
-      model: 'googleai/gemini-2.5-flash-image-preview',
-      prompt: [
-        { media: { url: photoDataUri } },
-        { text: 'Generate an image of this plant fully recovered and healthy, looking vibrant and disease-free.' },
-      ],
-      config: {
-        responseModalities: ['TEXT', 'IMAGE'],
-      },
-    });
-
-    const recoveryImage = recoveryMedia?.url || '';
-    if (!recoveryImage) {
-        console.error("Failed to generate recovery image.");
+    let recoveryImage = '';
+    try {
+        const { media: recoveryMedia } = await ai.generate({
+            model: 'googleai/gemini-2.5-flash-image-preview',
+            prompt: [
+              { media: { url: photoDataUri } },
+              { text: 'Generate an image of this plant fully recovered and healthy, looking vibrant and disease-free.' },
+            ],
+            config: {
+              responseModalities: ['TEXT', 'IMAGE'],
+            },
+          });
+        recoveryImage = recoveryMedia?.url || '';
+        if (!recoveryImage) {
+            console.error("Failed to generate recovery image.");
+        }
+    } catch (error) {
+        console.error("Image generation failed, likely due to rate limits. Proceeding without recovery image.", error);
     }
     
     // Step 3: Generate audio output
