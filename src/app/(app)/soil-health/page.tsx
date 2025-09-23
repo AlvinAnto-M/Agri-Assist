@@ -26,10 +26,11 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { HeartPulse, Loader2, Upload } from 'lucide-react';
+import { AlertTriangle, HeartPulse, Loader2, Upload } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
 import { useLanguage } from '@/hooks/use-language';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
 const formSchema = z.object({
   analysisResults: z.string().min(10, 'Please provide detailed analysis results.'),
@@ -157,7 +158,7 @@ export default function SoilHealthPage() {
             Your personalized soil improvement plan will be generated here.
           </CardDescription>
         </CardHeader>
-        <CardContent className="flex-grow">
+        <CardContent className="flex-grow flex flex-col gap-4">
           {loading && (
             <div className="flex flex-col items-center justify-center h-full text-muted-foreground">
               <Loader2 className="h-8 w-8 animate-spin mb-4" />
@@ -183,6 +184,14 @@ export default function SoilHealthPage() {
               </div>
             </div>
           )}
+          <div className="mt-auto">
+            <Alert variant="destructive">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertDescription>
+                AgriAssist can make mistakes. Please verify important information.
+              </AlertDescription>
+            </Alert>
+          </div>
         </CardContent>
       </Card>
     </div>

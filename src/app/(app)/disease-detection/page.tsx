@@ -6,11 +6,12 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { HeartPulse, Leaf, Loader2, Upload, Languages, Recycle, FlaskConical } from 'lucide-react';
+import { HeartPulse, Leaf, Loader2, Upload, Languages, Recycle, FlaskConical, AlertTriangle } from 'lucide-react';
 import Image from 'next/image';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { useLanguage } from '@/hooks/use-language';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
 export default function DiseaseDetectionPage() {
   const [loading, setLoading] = useState(false);
@@ -143,6 +144,12 @@ export default function DiseaseDetectionPage() {
                                 </div>
                             </div>
                         </div>
+                         <Alert variant="destructive">
+                            <AlertTriangle className="h-4 w-4" />
+                            <AlertDescription>
+                                AgriAssist can make mistakes. Please verify important information.
+                            </AlertDescription>
+                        </Alert>
                         <Button onClick={handleReset} variant="outline" className="w-full" disabled={loading}>
                             <Recycle className="mr-2"/>
                             Analyze Another Image
