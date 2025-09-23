@@ -165,6 +165,11 @@ export default function DiseaseDetectionPage() {
                         )}
                         {result && (
                             <div className='space-y-4'>
+                                {result.audioOutput && (
+                                    <audio controls src={result.audioOutput} className="w-full h-10">
+                                        Your browser does not support the audio element.
+                                    </audio>
+                                )}
                                 <Card>
                                     <CardHeader className="pb-2">
                                         <div className="flex items-center justify-between">
@@ -172,11 +177,6 @@ export default function DiseaseDetectionPage() {
                                                 <Leaf className="h-6 w-6 text-primary" />
                                                 <CardTitle className="font-headline text-lg m-0">AI Analysis</CardTitle>
                                             </div>
-                                            {result.audioOutput && (
-                                                <audio controls src={result.audioOutput} className="h-8">
-                                                    Your browser does not support the audio element.
-                                                </audio>
-                                            )}
                                         </div>
                                     </CardHeader>
                                     <CardContent className="space-y-4 pt-4">
