@@ -63,6 +63,7 @@ const toWav = async (
 
 const prompt = ai.definePrompt({
   name: 'soilHealthRecommendationsPrompt',
+  model: 'googleai/gemini-2.5-flash',
   input: {schema: z.object({
     photoDataUri: z.string(),
     analysisResults: z.string(),
