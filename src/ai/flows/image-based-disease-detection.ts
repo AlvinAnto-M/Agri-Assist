@@ -38,16 +38,22 @@ const prompt = ai.definePrompt({
   name: 'detectDiseasePrompt',
   input: {schema: z.object({ photoDataUri: z.string() })},
   output: {schema: z.object({
-    diseaseDiagnosis: z.string().describe('The diagnosis of potential diseases. Be precise and clear.'),
-    pesticideRecommendation: z.string().describe('Specific pesticide recommendations to treat the identified disease, suitable for use in Punjab, India.'),
-    soilRecommendations: z.string().describe('Recommendations for improving soil health.'),
+    isDiseased: z.boolean().describe("Whether the plant shows signs of disease."),
+    plantType: z.string().describe("The type of plant identified (e.g., 'Tomato', 'Wheat')."),
+    diseaseName: z.string().describe("The specific name of the disease, or 'Healthy' if not diseased."),
+    diseaseDiagnosis: z.string().describe('A clear, precise diagnosis of potential diseases.'),
+    pesticideRecommendation: z.string().describe('Specific pesticide recommendations to treat the identified disease, suitable for use in Punjab, India. Mention chemical composition and dosage if possible.'),
+    soilRecommendations: z.string().describe('Actionable recommendations for improving soil health based on the image.'),
   })},
   prompt: `You are an expert in crop diseases and soil health, specializing in agriculture in Punjab, India.
 
   Analyze the provided image of the crop.
-  1.  **Diagnose Disease**: Identify any potential diseases with precision.
-  2.  **Recommend Pesticide**: Suggest a specific and effective pesticide to treat the diagnosed disease. Mention the chemical composition and recommended dosage if possible.
-  3.  **Soil Recommendations**: Provide actionable recommendations for improving soil health based on what can be inferred from the image.
+  1.  **Identify Plant**: Determine the type of plant.
+  2.  **Diagnose Disease**: Identify any potential diseases with precision. If healthy, state that clearly.
+  3.  **Recommend Pesticide**: If a disease is found, suggest a specific and effective pesticide.
+  4.  **Soil Recommendations**: Provide actionable recommendations for improving soil health.
+
+  Return the analysis as a JSON object with the required fields.
 
   Image: {{media url=photoDataUri}}`,
 });
@@ -129,16 +135,17 @@ const detectDiseaseFlow = ai.defineFlow(
     if (!textOutput) {
       throw new Error('Failed to get text diagnosis.');
     }
-    const { diseaseDiagnosis, pesticideRecommendation, soilRecommendations } = textOutput;
+    const { plantType, diseaseDiagnosis, pesticideRecommendation, soilRecommendations } = textOutput;
 
     // Step 2: Generate recovery image
     let recoveryImage = '';
     try {
+        const recoveryPrompt = `Generate a photorealistic, high-quality image of a healthy ${plantType} plant, looking vibrant and disease-free.`;
         const { media: recoveryMedia } = await ai.generate({
             model: 'googleai/gemini-2.5-flash-image-preview',
             prompt: [
               { media: { url: photoDataUri } },
-              { text: 'Generate an image of this plant fully recovered and healthy, looking vibrant and disease-free.' },
+              { text: recoveryPrompt },
             ],
             config: {
               responseModalities: ['TEXT', 'IMAGE'],
@@ -149,7 +156,7 @@ const detectDiseaseFlow = ai.defineFlow(
             console.error("Failed to generate recovery image.");
         }
     } catch (error) {
-        console.error("Image generation failed, likely due to rate limits. Proceeding without recovery image.", error);
+        console.error("Image generation failed, proceeding without recovery image.", error);
     }
     
     // Step 3: Generate audio output
@@ -157,11 +164,16 @@ const detectDiseaseFlow = ai.defineFlow(
     let translatedText = textToSynthesize;
 
     if (language === 'pa') {
-      const {text} = await ai.generate({
-        model: 'googleai/gemini-2.5-flash',
-        prompt: `Translate the following text to Punjabi: "${textToSynthesize}"`
-      });
-      translatedText = text;
+      try {
+        const {text} = await ai.generate({
+          model: 'googleai/gemini-2.5-flash',
+          prompt: `Translate the following text to Punjabi: "${textToSynthesize}"`
+        });
+        translatedText = text;
+      } catch (error) {
+        console.error("Translation failed, using original text for audio.", error);
+        translatedText = textToSynthesize; // Fallback to English
+      }
     }
 
     const audioOutput = await generateAudioWithRetry(translatedText, language);
