@@ -56,6 +56,7 @@ const toWav = async (
 
 const prompt = ai.definePrompt({
   name: 'cropSuggestionPrompt',
+  model: 'googleai/gemini-2.5-flash',
   input: {schema: CropSuggestionInputSchema},
   output: {schema: z.object({suggestion: z.string()})},
   prompt: `You are an AI agricultural advisor specializing in farming in Punjab, India.
