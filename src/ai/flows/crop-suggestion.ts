@@ -59,17 +59,26 @@ const prompt = ai.definePrompt({
   model: 'googleai/gemini-2.5-flash',
   input: {schema: CropSuggestionInputSchema},
   output: {schema: z.object({suggestion: z.string()})},
-  prompt: `You are an AI agricultural advisor specializing in farming in Punjab, India.
+  prompt: `You are an expert agronomist for Punjab. Based on the user's conditions:
+- Region: {{{region}}}
+- Soil Type: {{{soilType}}}
+- Soil pH: {{{soilPh}}}
+- Avg. Rainfall: {{{rainfall}}}
+- Weather: {{{weatherData}}}
 
-  Based on the provided details for a farm, suggest the most suitable crops to grow. Provide a primary suggestion and two alternatives. For each, explain in a clear, concise manner why it is suitable for the specified conditions in Punjab. Avoid long paragraphs.
+Generate 3 crop recommendations. You MUST follow this exact format:
 
-  Region: {{{region}}}
-  Soil Type: {{{soilType}}}
-  Soil pH: {{{soilPh}}}
-  Average Annual Rainfall: {{{rainfall}}}
-  Typical Weather: {{{weatherData}}}
+**## 1. Primary Suggestion: [Crop Name]**
+* **Why it's Suitable:** [Brief 1-2 sentence explanation linking to the user's inputs]
+* **Key Considerations:** [1-2 bullet points on water needs, season, or benefits]
 
-  Provide your suggestions now.
+**## 2. Alternative 1: [Crop Name]**
+* **Why it's Suitable:** [Brief 1-2 sentence explanation]
+* **Key Considerations:** [1-2 bullet points]
+
+**## 3. Alternative 2: [Crop Name]**
+* **Why it's Suitable:** [Brief 1-2 sentence explanation]
+* **Key Considerations:** [1-2 bullet points]
   `,
 });
 
