@@ -12,6 +12,7 @@ import {
   Sprout,
   Tractor,
   Users,
+  Building2,
 } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
@@ -25,6 +26,7 @@ const navItems = [
   { href: '/calendar', label: 'Calendar', icon: Calendar },
   { href: '/advisory', label: 'AI Advisory', icon: MessagesSquare },
   { href: '/community', label: 'Community Hub', icon: Users },
+  { href: '/government-schemes', label: 'Govt. Schemes', icon: Building2 },
 ];
 
 export function SidebarNav() {
