@@ -141,9 +141,10 @@ const detectDiseaseFlow = ai.defineFlow(
     // Step 2: Generate recovery image
     let recoveryImage = '';
     try {
-        const recoveryPrompt = `Your task is to generate a new, photorealistic 'healthy' version of the provided diseased plant image.
+        const recoveryPrompt = `Analyze the provided user's image of a diseased plant. Your task is to generate a new, photorealistic 'healthy' version of this exact plant to display as a "Healthy Plant" example.
 
 **Critical Instructions:**
+
 1.  **Maintain Identity & Species:** The generated image must be of the *same plant species* (e.g., if the input is a potato, the output is a healthy potato) with the *same leaf shape* and *plant structure*.
 2.  **Maintain Composition & Scene:** You MUST preserve the *original camera angle, framing, lighting, and background* from the user's image. Do not change the position of the leaves or stems.
 3.  **'Heal' the Plant:** 'Heal' all visible disease symptoms.
