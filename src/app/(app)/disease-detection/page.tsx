@@ -10,12 +10,13 @@ import { HeartPulse, Leaf, Loader2, Upload, Languages, Recycle, FlaskConical } f
 import Image from 'next/image';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
+import { useLanguage } from '@/hooks/use-language';
 
 export default function DiseaseDetectionPage() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<DetectDiseaseOutput | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
-  const [language, setLanguage] = useState<'en' | 'pa'>('en');
+  const { language, setLanguage } = useLanguage();
   const { toast } = useToast();
 
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -52,8 +53,9 @@ export default function DiseaseDetectionPage() {
     if(preview) {
         // re-run analysis if image is already present
         const fileInput = document.getElementById('crop-image-upload') as HTMLInputElement;
-        if(fileInput && fileInput.files && fileInput.files.length > 0) {
-            handleFileChange({ target: { files: fileInput.files } } as any);
+        const file = fileInput?.files?.[0];
+        if(file) {
+            handleFileChange({ target: { files: [file] } } as any);
         } else {
              handleFileChange({ target: { files: [dataURLtoFile(preview, 'crop.jpg')] } } as any);
         }
@@ -62,8 +64,8 @@ export default function DiseaseDetectionPage() {
   
   // Helper to convert data URL to File object
   const dataURLtoFile = (dataurl: string, filename: string) => {
-    var arr = dataurl.split(','), mime = arr[0].match(/:(.*?);/)?.[1],
-        bstr = atob(arr[1]), n = bstr.length, u8arr = new Uint8Array(n);
+    let arr = dataurl.split(','), mimeMatch = arr[0].match(/:(.*?);/), mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+    let bstr = atob(arr[1]), n = bstr.length, u8arr = new Uint8Array(n);
     while(n--){
         u8arr[n] = bstr.charCodeAt(n);
     }
@@ -125,7 +127,7 @@ export default function DiseaseDetectionPage() {
                     <div className="space-y-4">
                         <div className="grid grid-cols-2 gap-4">
                             <div>
-                                <Label className="text-muted-foreground text-center block mb-2">Diseased Plant</Label>
+                                <Label className="text-muted-foreground text-center block mb-2">Your Plant</Label>
                                 <div className="relative aspect-square w-full overflow-hidden rounded-lg border">
                                     <Image src={preview} alt="Crop preview" fill className="object-cover" />
                                 </div>
@@ -134,7 +136,10 @@ export default function DiseaseDetectionPage() {
                                 <Label className="text-muted-foreground text-center block mb-2">Healthy Plant</Label>
                                 <div className="relative aspect-square w-full overflow-hidden rounded-lg border bg-secondary">
                                 {loading && !result && <div className="flex items-center justify-center h-full"><Loader2 className="h-8 w-8 animate-spin text-muted-foreground" /></div> }
-                                {result?.recoveryImage && <Image src={result.recoveryImage} alt="Recovered crop" fill className="object-cover" />}
+                                {result?.recoveryImage ? 
+                                    <Image src={result.recoveryImage} alt="Recovered crop" fill className="object-cover" />
+                                    : <div className="flex items-center justify-center h-full text-muted-foreground text-xs text-center p-2">Image generation failed or is unavailable.</div>
+                                }
                                 </div>
                             </div>
                         </div>
@@ -167,7 +172,7 @@ export default function DiseaseDetectionPage() {
                                             )}
                                         </div>
                                     </CardHeader>
-                                    <CardContent className="space-y-4">
+                                    <CardContent className="space-y-4 pt-4">
                                         <div>
                                             <h4 className="font-semibold text-sm mb-1 flex items-center gap-2"><Leaf className="h-4 w-4"/>Disease Diagnosis</h4>
                                             <p className="text-sm text-muted-foreground">{result.diseaseDiagnosis}</p>
