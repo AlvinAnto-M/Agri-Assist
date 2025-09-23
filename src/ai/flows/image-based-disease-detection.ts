@@ -141,7 +141,16 @@ const detectDiseaseFlow = ai.defineFlow(
     // Step 2: Generate recovery image
     let recoveryImage = '';
     try {
-        const recoveryPrompt = `Based on the provided image, edit it to show what this specific plant would look like in a healthy, recovered state. Make the plant look vibrant and free of any disease or pest damage.`;
+        const recoveryPrompt = `Your task is to generate a new, photorealistic 'healthy' version of the provided diseased plant image.
+
+**Critical Instructions:**
+1.  **Maintain Identity & Species:** The generated image must be of the *same plant species* (e.g., if the input is a potato, the output is a healthy potato) with the *same leaf shape* and *plant structure*.
+2.  **Maintain Composition & Scene:** You MUST preserve the *original camera angle, framing, lighting, and background* from the user's image. Do not change the position of the leaves or stems.
+3.  **'Heal' the Plant:** 'Heal' all visible disease symptoms.
+    *   Replace all lesions, brown/black spots, and water-soaked areas.
+    *   Remove any wilting, making the leaves look turgid and firm.
+    *   Correct any discoloration or yellowing (chlorosis).
+4.  **Result:** The final image must be vibrant and green, looking like a photo of the *exact same plant*, taken at the *exact same moment*, but if it had been perfectly healthy.`;
         const { media: recoveryMedia } = await ai.generate({
             model: 'googleai/gemini-2.5-flash-image-preview',
             prompt: [
