@@ -52,7 +52,7 @@ export default function DiseaseDetectionPage() {
     if(preview) {
         // re-run analysis if image is already present
         const fileInput = document.getElementById('crop-image-upload') as HTMLInputElement;
-        if(fileInput.files && fileInput.files.length > 0) {
+        if(fileInput && fileInput.files && fileInput.files.length > 0) {
             handleFileChange({ target: { files: fileInput.files } } as any);
         } else {
              handleFileChange({ target: { files: [dataURLtoFile(preview, 'crop.jpg')] } } as any);
