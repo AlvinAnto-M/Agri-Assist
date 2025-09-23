@@ -2,7 +2,7 @@
 /**
  * @fileOverview Detects crop diseases and soil issues from an image.
  *
- * - detectDisease - A function that handles the image-based disease detection process.
+ * - detectDisease - A function that handles the image-based disease-detection process.
  * - DetectDiseaseInput - The input type for the detectDisease function.
  * - DetectDiseaseOutput - The return type for the detectDisease function.
  */
