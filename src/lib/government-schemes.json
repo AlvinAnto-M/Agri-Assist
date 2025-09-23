@@ -1,0 +1,64 @@
+{
+  "governmentSchemes": [
+    {
+      "schemeName": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)",
+      "issuingBody": "Government of India",
+      "description": "Provides income support of ₹6,000 per year in three equal installments to all landholding farmer families. This scheme aims to supplement their financial needs for procuring various inputs related to agriculture and allied activities as well as domestic needs.",
+      "eligibility": "All landholding farmer families across the country are eligible. The definition of family for the scheme is husband, wife and minor children.",
+      "officialLink": "https://pmkisan.gov.in/",
+      "categories": ["Financial Support"],
+      "targetFarmers": ["All Farmers"],
+      "isActive": true
+    },
+    {
+      "schemeName": "Pradhan Mantri Fasal Bima Yojana (PMFBY)",
+      "issuingBody": "Government of India",
+      "description": "Offers a comprehensive crop insurance policy to cover yield losses for farmers. It provides financial support to farmers suffering crop loss or damage arising out of unforeseen events, stabilizing their income.",
+      "eligibility": "All farmers including sharecroppers and tenant farmers growing notified crops in the notified areas are eligible for coverage.",
+      "officialLink": "https://pmfby.gov.in/",
+      "categories": ["Crop Insurance", "Financial Support"],
+      "targetFarmers": ["All Farmers"],
+      "isActive": true
+    },
+    {
+      "schemeName": "Subsidy on Agricultural Machinery",
+      "issuingBody": "Government of Punjab",
+      "description": "Provides subsidies for purchasing various types of agricultural machinery like tractors, seeders, and happy seeders to discourage stubble burning and promote mechanization. The scheme aims to make modern equipment more affordable.",
+      "eligibility": "Individual farmers, registered farmer groups, and cooperative societies in Punjab are eligible to apply for subsidies on approved equipment.",
+      "officialLink": "https://agrimachinerypb.com/s",
+      "categories": ["Equipment Subsidy"],
+      "targetFarmers": ["All Farmers", "Small Farmers"],
+      "isActive": true
+    },
+    {
+      "schemeName": "Soil Health Card Scheme",
+      "issuingBody": "Government of India",
+      "description": "Assists farmers by providing them with soil health cards, which contain information on the nutrient status of their soil and recommendations for the appropriate dosage of nutrients to be applied for improving soil health and fertility.",
+      "eligibility": "All farmers are eligible to get soil health cards issued for their holdings, helping them to improve productivity through judicious use of inputs.",
+      "officialLink": "https://soilhealth.dac.gov.in/",
+      "categories": ["Soil Health"],
+      "targetFarmers": ["All Farmers"],
+      "isActive": true
+    },
+    {
+      "schemeName": "Kisan Credit Card (KCC) Scheme",
+      "issuingBody": "Government of India",
+      "description": "Aims at providing adequate and timely credit support from the banking system under a single window to the farmers for their cultivation and other needs. This helps them avoid high-interest loans from informal lenders.",
+      "eligibility": "All farmers, including individuals, joint borrowers who are owner cultivators, tenant farmers, oral lessees, and sharecroppers are eligible.",
+      "officialLink": "https://www.sbi.co.in/web/agri-rural/agriculture-banking/crop-finance/kisan-credit-card",
+      "categories": ["Financial Support"],
+      "targetFarmers": ["All Farmers"],
+      "isActive": true
+    },
+    {
+      "schemeName": "Per Drop More Crop - Pradhan Mantri Krishi Sinchayee Yojana (PMKSY)",
+      "issuingBody": "Government of India",
+      "description": "Focuses on enhancing water use efficiency at the farm level through micro-irrigation technologies like drip and sprinkler irrigation systems. It aims to promote precision farming by making water application more targeted.",
+      "eligibility": "All farmers are eligible to receive assistance for adopting micro-irrigation systems. Priority may be given to small and marginal farmers.",
+      "officialLink": "https://pmksy.gov.in/",
+      "categories": ["Irrigation", "Equipment Subsidy"],
+      "targetFarmers": ["Small Farmers", "Marginal Farmers", "All Farmers"],
+      "isActive": true
+    }
+  ]
+}
