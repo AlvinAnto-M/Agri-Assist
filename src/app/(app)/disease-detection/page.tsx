@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { HeartPulse, Leaf, Loader2, Upload, Languages, Ear, Volume2, Recycle } from 'lucide-react';
+import { HeartPulse, Leaf, Loader2, Upload, Languages, Recycle, FlaskConical } from 'lucide-react';
 import Image from 'next/image';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
@@ -51,7 +51,12 @@ export default function DiseaseDetectionPage() {
     setLanguage(lang);
     if(preview) {
         // re-run analysis if image is already present
-        handleFileChange({ target: { files: [dataURLtoFile(preview, 'crop.jpg')] } } as any);
+        const fileInput = document.getElementById('crop-image-upload') as HTMLInputElement;
+        if(fileInput.files && fileInput.files.length > 0) {
+            handleFileChange({ target: { files: fileInput.files } } as any);
+        } else {
+             handleFileChange({ target: { files: [dataURLtoFile(preview, 'crop.jpg')] } } as any);
+        }
     }
   }
   
@@ -153,7 +158,7 @@ export default function DiseaseDetectionPage() {
                                         <div className="flex items-center justify-between">
                                             <div className="flex items-center gap-4">
                                                 <Leaf className="h-6 w-6 text-primary" />
-                                                <CardTitle className="font-headline text-lg m-0">Disease Diagnosis</CardTitle>
+                                                <CardTitle className="font-headline text-lg m-0">AI Analysis</CardTitle>
                                             </div>
                                             {result.audioOutput && (
                                                 <audio controls src={result.audioOutput} className="h-8">
@@ -162,19 +167,22 @@ export default function DiseaseDetectionPage() {
                                             )}
                                         </div>
                                     </CardHeader>
-                                    <CardContent>
-                                        <p className="text-sm">{result.diseaseDiagnosis}</p>
+                                    <CardContent className="space-y-4">
+                                        <div>
+                                            <h4 className="font-semibold text-sm mb-1 flex items-center gap-2"><Leaf className="h-4 w-4"/>Disease Diagnosis</h4>
+                                            <p className="text-sm text-muted-foreground">{result.diseaseDiagnosis}</p>
+                                        </div>
+                                        <div>
+                                            <h4 className="font-semibold text-sm mb-1 flex items-center gap-2"><FlaskConical className="h-4 w-4"/>Pesticide Recommendation</h4>
+                                            <p className="text-sm text-muted-foreground">{result.pesticideRecommendation}</p>
+                                        </div>
+                                        <div>
+                                            <h4 className="font-semibold text-sm mb-1 flex items-center gap-2"><HeartPulse className="h-4 w-4"/>Soil Recommendations</h4>
+                                            <p className="text-sm text-muted-foreground">{result.soilRecommendations}</p>
+                                        </div>
                                     </CardContent>
                                 </Card>
-                                <Card>
-                                    <CardHeader className="flex-row items-center gap-4 space-y-0">
-                                        <HeartPulse className="h-6 w-6 text-primary" />
-                                        <CardTitle className="font-headline text-lg m-0">Soil Recommendations</CardTitle>
-                                    </CardHeader>
-                                    <CardContent>
-                                        <p className="text-sm">{result.soilRecommendations}</p>
-                                    </CardContent>
-                                </Card>
+
                             </div>
                         )}
                     </div>

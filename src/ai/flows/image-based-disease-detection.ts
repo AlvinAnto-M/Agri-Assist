@@ -23,6 +23,7 @@ export type DetectDiseaseInput = z.infer<typeof DetectDiseaseInputSchema>;
 
 const DetectDiseaseOutputSchema = z.object({
   diseaseDiagnosis: z.string().describe('The diagnosis of potential diseases.'),
+  pesticideRecommendation: z.string().describe('The recommended pesticide to treat the disease.'),
   soilRecommendations: z.string().describe('Recommendations for soil health.'),
   recoveryImage: z.string().describe('An image of the plant after disease recovery.'),
   audioOutput: z.string().describe('Audio output of the diagnosis and recommendations in the selected language.'),
@@ -37,12 +38,16 @@ const prompt = ai.definePrompt({
   name: 'detectDiseasePrompt',
   input: {schema: z.object({ photoDataUri: z.string() })},
   output: {schema: z.object({
-    diseaseDiagnosis: z.string().describe('The diagnosis of potential diseases.'),
-    soilRecommendations: z.string().describe('Recommendations for soil health.'),
+    diseaseDiagnosis: z.string().describe('The diagnosis of potential diseases. Be precise and clear.'),
+    pesticideRecommendation: z.string().describe('Specific pesticide recommendations to treat the identified disease, suitable for use in Punjab, India.'),
+    soilRecommendations: z.string().describe('Recommendations for improving soil health.'),
   })},
-  prompt: `You are an expert in crop diseases and soil health.
+  prompt: `You are an expert in crop diseases and soil health, specializing in agriculture in Punjab, India.
 
-  Analyze the image and provide a diagnosis of potential diseases and recommendations for soil health.
+  Analyze the provided image of the crop.
+  1.  **Diagnose Disease**: Identify any potential diseases with precision.
+  2.  **Recommend Pesticide**: Suggest a specific and effective pesticide to treat the diagnosed disease. Mention the chemical composition and recommended dosage if possible.
+  3.  **Soil Recommendations**: Provide actionable recommendations for improving soil health based on what can be inferred from the image.
 
   Image: {{media url=photoDataUri}}`,
 });
@@ -119,32 +124,32 @@ const detectDiseaseFlow = ai.defineFlow(
   async input => {
     const { photoDataUri, language } = input;
     
-    // Step 1: Get text diagnosis
+    // Step 1: Get text diagnosis and recommendations
     const { output: textOutput } = await prompt({ photoDataUri });
     if (!textOutput) {
       throw new Error('Failed to get text diagnosis.');
     }
-    const { diseaseDiagnosis, soilRecommendations } = textOutput;
+    const { diseaseDiagnosis, pesticideRecommendation, soilRecommendations } = textOutput;
 
     // Step 2: Generate recovery image
     const { media: recoveryMedia } = await ai.generate({
       model: 'googleai/gemini-2.5-flash-image-preview',
       prompt: [
         { media: { url: photoDataUri } },
-        { text: 'Generate an image of this plant fully recovered and healthy.' },
+        { text: 'Generate an image of this plant fully recovered and healthy, looking vibrant and disease-free.' },
       ],
       config: {
         responseModalities: ['TEXT', 'IMAGE'],
       },
     });
 
-    if (!recoveryMedia?.url) {
-      throw new Error('Failed to generate recovery image.');
+    const recoveryImage = recoveryMedia?.url || '';
+    if (!recoveryImage) {
+        console.error("Failed to generate recovery image.");
     }
-    const recoveryImage = recoveryMedia.url;
     
     // Step 3: Generate audio output
-    const textToSynthesize = `Disease Diagnosis: ${diseaseDiagnosis}. Soil Recommendations: ${soilRecommendations}.`;
+    const textToSynthesize = `Disease Diagnosis: ${diseaseDiagnosis}. Pesticide Recommendation: ${pesticideRecommendation}. Soil Recommendations: ${soilRecommendations}.`;
     let translatedText = textToSynthesize;
 
     if (language === 'pa') {
@@ -158,6 +163,7 @@ const detectDiseaseFlow = ai.defineFlow(
 
     return {
       diseaseDiagnosis,
+      pesticideRecommendation,
       soilRecommendations,
       recoveryImage,
       audioOutput,
