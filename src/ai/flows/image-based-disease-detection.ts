@@ -36,6 +36,7 @@ export async function detectDisease(input: DetectDiseaseInput): Promise<DetectDi
 
 const prompt = ai.definePrompt({
   name: 'detectDiseasePrompt',
+  model: 'googleai/gemini-2.5-flash',
   input: {schema: z.object({ photoDataUri: z.string() })},
   output: {schema: z.object({
     isDiseased: z.boolean().describe("Whether the plant shows signs of disease."),
