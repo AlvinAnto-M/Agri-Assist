@@ -85,7 +85,7 @@ const generateAudioWithRetry = async (text: string, language: 'en' | 'pa', retri
                     responseModalities: ['AUDIO'],
                     speechConfig: {
                         voiceConfig: {
-                            prebuiltVoiceConfig: { voiceName: language === 'pa' ? 'Algenib' : 'Algenib' },
+                            prebuiltVoiceConfig: { voiceName: language === 'pa' ? 'Algenib' : 'Achernar' },
                         },
                     },
                 },
