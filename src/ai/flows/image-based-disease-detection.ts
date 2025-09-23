@@ -39,19 +39,19 @@ const prompt = ai.definePrompt({
   model: 'googleai/gemini-2.5-flash',
   input: {schema: z.object({ photoDataUri: z.string() })},
   output: {schema: z.object({
-    isDiseased: z.boolean().describe("Whether the plant shows signs of disease."),
+    isDiseased: z.boolean().describe("Whether the plant shows signs of disease or pests."),
     plantType: z.string().describe("The type of plant identified (e.g., 'Tomato', 'Wheat')."),
-    diseaseName: z.string().describe("The specific name of the disease, or 'Healthy' if not diseased."),
-    diseaseDiagnosis: z.string().describe('A clear, precise diagnosis of potential diseases.'),
-    pesticideRecommendation: z.string().describe('Specific pesticide recommendations to treat the identified disease, suitable for use in Punjab, India. Mention chemical composition and dosage if possible.'),
+    diseaseName: z.string().describe("The specific name of the disease or pest, or 'Healthy' if not diseased."),
+    diseaseDiagnosis: z.string().describe('A clear, precise diagnosis of potential diseases or pests.'),
+    pesticideRecommendation: z.string().describe('Specific pesticide recommendations to treat the identified disease or pest, suitable for use in Punjab, India. Mention chemical composition and dosage if possible.'),
     soilRecommendations: z.string().describe('Actionable recommendations for improving soil health based on the image.'),
   })},
-  prompt: `You are an expert in crop diseases and soil health, specializing in agriculture in Punjab, India.
+  prompt: `You are an expert in crop diseases, pests, and soil health, specializing in agriculture in Punjab, India.
 
   Analyze the provided image of the crop.
   1.  **Identify Plant**: Determine the type of plant.
-  2.  **Diagnose Disease**: Identify any potential diseases with precision. If healthy, state that clearly.
-  3.  **Recommend Pesticide**: If a disease is found, suggest a specific and effective pesticide.
+  2.  **Diagnose Disease/Pest**: Identify any potential diseases or pests with precision. If healthy, state that clearly.
+  3.  **Recommend Pesticide**: If a disease or pest is found, suggest a specific and effective pesticide.
   4.  **Soil Recommendations**: Provide actionable recommendations for improving soil health.
 
   Return the analysis as a JSON object with the required fields.
@@ -136,12 +136,12 @@ const detectDiseaseFlow = ai.defineFlow(
     if (!textOutput) {
       throw new Error('Failed to get text diagnosis.');
     }
-    const { plantType, diseaseDiagnosis, pesticideRecommendation, soilRecommendations } = textOutput;
+    const { diseaseDiagnosis, pesticideRecommendation, soilRecommendations } = textOutput;
 
     // Step 2: Generate recovery image
     let recoveryImage = '';
     try {
-        const recoveryPrompt = `Generate a photorealistic, high-quality image of a healthy ${plantType} plant, looking vibrant and disease-free.`;
+        const recoveryPrompt = `Based on the provided image, edit it to show what this specific plant would look like in a healthy, recovered state. Make the plant look vibrant and free of any disease or pest damage.`;
         const { media: recoveryMedia } = await ai.generate({
             model: 'googleai/gemini-2.5-flash-image-preview',
             prompt: [
