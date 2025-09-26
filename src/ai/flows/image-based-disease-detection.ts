@@ -59,7 +59,7 @@ Image for analysis: {{media url=photoDataUri}}`,
 
 const recoveryPrompt = ai.definePrompt({
     name: 'recoveryPrompt',
-    model: 'googleai/gemini-2.5-flash-image-preview',
+    model: 'googleai/gemini-pro-vision',
     input: {schema: z.object({photoDataUri: z.string()})},
     prompt: `You are an expert photo editor. You will generate a new, photorealistic 'healthy' version of this exact plant.
 *   **Maintain Identity & Composition:** The generated image must be of the *same plant species* and preserve the *original camera angle, framing, lighting, and background*. Do not change the position of leaves or stems.
