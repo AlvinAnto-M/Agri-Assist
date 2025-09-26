@@ -64,11 +64,11 @@ const recoveryPrompt = ai.definePrompt({
     prompt: `You are an expert photo editor. You will generate a new, photorealistic 'healthy' version of this exact plant.
 *   **Maintain Identity & Composition:** The generated image must be of the *same plant species* and preserve the *original camera angle, framing, lighting, and background*. Do not change the position of leaves or stems.
 *   **'Heal' the Plant:** 'Heal' all visible disease symptoms (lesions, spots, wilting, discoloration) to make it look vibrant, green, and healthy.
-*   The final image must look like a photo of the *exact same plant* at the *exact same moment*, but if it were perfectly healthy.
+* The final image must look like a photo of the *exact same plant* at the *exact same moment*, but if it were perfectly healthy.
 
 Image for healing: {{media url=photoDataUri}}`,
     config: {
-        responseModalities: ['IMAGE'],
+        responseModalities: ['TEXT', 'IMAGE'],
     }
 });
 
