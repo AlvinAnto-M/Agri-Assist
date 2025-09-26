@@ -34,30 +34,38 @@ export async function detectDisease(input: DetectDiseaseInput): Promise<DetectDi
   return detectDiseaseFlow(input);
 }
 
-const prompt = ai.definePrompt({
-  name: 'detectDiseasePrompt',
-  model: 'googleai/gemini-2.5-flash',
-  input: {schema: z.object({ photoDataUri: z.string() })},
-  output: {schema: z.object({
-    isDiseased: z.boolean().describe("Whether the plant shows signs of disease or pests."),
-    plantType: z.string().describe("The type of plant identified (e.g., 'Tomato', 'Wheat')."),
-    diseaseName: z.string().describe("The specific name of the disease or pest, or 'Healthy' if not diseased."),
-    diseaseDiagnosis: z.string().describe('A clear, precise diagnosis of potential diseases or pests.'),
-    pesticideRecommendation: z.string().describe('Specific pesticide recommendations to treat the identified disease or pest, suitable for use in Punjab, India. Mention chemical composition and dosage if possible.'),
-    soilRecommendations: z.string().describe('Actionable recommendations for improving soil health based on the image.'),
-  })},
-  prompt: `You are an expert in crop diseases, pests, and soil health, specializing in agriculture in Punjab, India.
+const detectAndHealPrompt = ai.definePrompt({
+    name: 'detectAndHealPrompt',
+    model: 'googleai/gemini-2.5-flash-image-preview',
+    input: {schema: z.object({photoDataUri: z.string()})},
+    output: {
+      schema: z.object({
+        diseaseDiagnosis: z.string().describe('A clear, precise diagnosis of any potential diseases or pests. If the plant is healthy, state that clearly.'),
+        pesticideRecommendation: z.string().describe('Specific pesticide recommendations to treat the identified disease or pest, suitable for use in Punjab, India. Mention chemical composition and dosage if possible. If healthy, state no pesticide is needed.'),
+        soilRecommendations: z.string().describe('Actionable recommendations for improving soil health based on visual cues in the image. If no soil is visible or it looks healthy, state that.'),
+      }),
+    },
+    prompt: `You are an expert in crop diseases and soil health, specializing in agriculture in Punjab, India. You are also an expert photo editor.
 
-  Analyze the provided image of the crop.
-  1.  **Identify Plant**: Determine the type of plant.
-  2.  **Diagnose Disease/Pest**: Identify any potential diseases or pests with precision. If healthy, state that clearly.
-  3.  **Recommend Pesticide**: If a disease or pest is found, suggest a specific and effective pesticide.
-  4.  **Soil Recommendations**: Provide actionable recommendations for improving soil health.
+Analyze the provided user's image of a plant. Your task is two-fold:
+1.  **Analyze and Diagnose:**
+    *   **Diagnose Disease/Pest:** Identify any potential diseases or pests with precision.
+    *   **Recommend Pesticide:** If a disease or pest is found, suggest a specific and effective pesticide.
+    *   **Soil Recommendations:** Provide actionable recommendations for improving soil health.
+    *   Return this analysis as a JSON object.
 
-  Return the analysis as a JSON object with the required fields.
+2.  **Generate a 'Healed' Image:**
+    *   You MUST generate a new, photorealistic 'healthy' version of this exact plant.
+    *   **Maintain Identity & Composition:** The generated image must be of the *same plant species* and preserve the *original camera angle, framing, lighting, and background*. Do not change the position of leaves or stems.
+    *   **'Heal' the Plant:** 'Heal' all visible disease symptoms (lesions, spots, wilting, discoloration) to make it look vibrant, green, and healthy.
+    *   The final image must look like a photo of the *exact same plant* at the *exact same moment*, but if it were perfectly healthy.
 
-  Image: {{media url=photoDataUri}}`,
+Image for analysis and healing: {{media url=photoDataUri}}`,
+    config: {
+        responseModalities: ['TEXT', 'IMAGE'],
+    }
 });
+
 
 async function toWav(
   pcmData: Buffer,
@@ -128,66 +136,32 @@ const detectDiseaseFlow = ai.defineFlow(
     inputSchema: DetectDiseaseInputSchema,
     outputSchema: DetectDiseaseOutputSchema,
   },
-  async input => {
-    const { photoDataUri, language } = input;
+  async ({ photoDataUri, language }) => {
     
-    // Step 1: Get text diagnosis and recommendations
-    const { output: textOutput } = await prompt({ photoDataUri });
-    if (!textOutput) {
+    // Step 1: Get text diagnosis and generate recovery image in a single call
+    const { output, media } = await detectAndHealPrompt({ photoDataUri });
+    if (!output) {
       throw new Error('Failed to get text diagnosis.');
     }
-    const { diseaseDiagnosis, pesticideRecommendation, soilRecommendations } = textOutput;
+    const { diseaseDiagnosis, pesticideRecommendation, soilRecommendations } = output;
+    const recoveryImage = media?.url || '';
 
-    // Step 2: Generate recovery image
-    let recoveryImage = '';
-    try {
-        const recoveryPrompt = `Analyze the provided user's image of a diseased plant. Your task is to generate a new, photorealistic 'healthy' version of this exact plant to display as a "Healthy Plant" example.
-
-**Critical Instructions:**
-
-1.  **Maintain Identity & Species:** The generated image must be of the *same plant species* (e.g., if the input is a potato, the output is a healthy potato) with the *same leaf shape* and *plant structure*.
-2.  **Maintain Composition & Scene:** You MUST preserve the *original camera angle, framing, lighting, and background* from the user's image. Do not change the position of the leaves or stems.
-3.  **'Heal' the Plant:** 'Heal' all visible disease symptoms.
-    *   Replace all lesions, brown/black spots, and water-soaked areas.
-    *   Remove any wilting, making the leaves look turgid and firm.
-    *   Correct any discoloration or yellowing (chlorosis).
-4.  **Result:** The final image must be vibrant and green, looking like a photo of the *exact same plant*, taken at the *exact same moment*, but if it had been perfectly healthy.`;
-        const { media: recoveryMedia } = await ai.generate({
-            model: 'googleai/gemini-2.5-flash-image-preview',
-            prompt: [
-              { media: { url: photoDataUri } },
-              { text: recoveryPrompt },
-            ],
-            config: {
-              responseModalities: ['TEXT', 'IMAGE'],
-            },
-          });
-        recoveryImage = recoveryMedia?.url || '';
-        if (!recoveryImage) {
-            console.error("Failed to generate recovery image.");
-        }
-    } catch (error) {
-        console.error("Image generation failed, proceeding without recovery image.", error);
-    }
-    
-    // Step 3: Generate audio output
+    // Step 2: Generate audio output
     const textToSynthesize = `Disease Diagnosis: ${diseaseDiagnosis}. Pesticide Recommendation: ${pesticideRecommendation}. Soil Recommendations: ${soilRecommendations}.`;
-    let translatedText = textToSynthesize;
+    let textForAudio = textToSynthesize;
 
     if (language === 'pa') {
       try {
-        const {text} = await ai.generate({
-          model: 'googleai/gemini-2.5-flash',
-          prompt: `Translate the following text to Punjabi: "${textToSynthesize}"`
-        });
-        translatedText = text;
+        const { text: translatedDiagnosis } = await ai.generate({ model: 'googleai/gemini-2.5-flash', prompt: `Translate to Punjabi: "${diseaseDiagnosis}"` });
+        const { text: translatedPesticide } = await ai.generate({ model: 'googleai/gemini-2.5-flash', prompt: `Translate to Punjabi: "${pesticideRecommendation}"` });
+        const { text: translatedSoil } = await ai.generate({ model: 'googleai/gemini-2.5-flash', prompt: `Translate to Punjabi: "${soilRecommendations}"` });
+        textForAudio = `ਬਿਮਾਰੀ ਦਾ ਨਿਦਾਨ: ${translatedDiagnosis}. ਕੀਟਨਾਸ਼ਕ ਦੀ ਸਿਫਾਰਸ਼: ${translatedPesticide}. ਮਿੱਟੀ ਲਈ ਸਿఫਾਰਸ਼ਾਂ: ${translatedSoil}.`;
       } catch (error) {
         console.error("Translation failed, using original text for audio.", error);
-        translatedText = textToSynthesize; // Fallback to English
       }
     }
 
-    const audioOutput = await generateAudioWithRetry(translatedText, language);
+    const audioOutput = await generateAudioWithRetry(textForAudio, language);
 
     return {
       diseaseDiagnosis,
