@@ -155,7 +155,7 @@ const detectDiseaseFlow = ai.defineFlow(
         const { text: translatedDiagnosis } = await ai.generate({ model: 'googleai/gemini-2.5-flash', prompt: `Translate to Punjabi: "${diseaseDiagnosis}"` });
         const { text: translatedPesticide } = await ai.generate({ model: 'googleai/gemini-2.5-flash', prompt: `Translate to Punjabi: "${pesticideRecommendation}"` });
         const { text: translatedSoil } = await ai.generate({ model: 'googleai/gemini-2.5-flash', prompt: `Translate to Punjabi: "${soilRecommendations}"` });
-        textForAudio = `ਬਿਮਾਰੀ ਦਾ ਨਿਦਾਨ: ${translatedDiagnosis}. ਕੀਟਨਾਸ਼ਕ ਦੀ ਸਿਫਾਰਸ਼: ${translatedPesticide}. ਮਿੱਟੀ ਲਈ ਸਿఫਾਰਸ਼ਾਂ: ${translatedSoil}.`;
+        textForAudio = `ਬਿਮਾਰੀ ਦਾ ਨਿਦਾਨ: ${translatedDiagnosis}. ਕੀਟਨਾਸ਼ਕ ਦੀ ਸਿਫਾਰਸ਼: ${translatedPesticide}. ਮਿੱਟੀ ਲਈ ਸਿਫਾਰਸ਼ਾਂ: ${translatedSoil}.`;
       } catch (error) {
         console.error("Translation failed, using original text for audio.", error);
       }
