@@ -57,7 +57,13 @@ const toWav = async (
 const prompt = ai.definePrompt({
   name: 'cropSuggestionPrompt',
   model: 'googleai/gemini-2.5-flash',
-  input: {schema: CropSuggestionInputSchema},
+  input: {schema: z.object({
+      region: z.string(),
+      soilType: z.string(),
+      soilPh: z.string(),
+      rainfall: z.string(),
+      weatherData: z.string(),
+  })},
   output: {schema: z.object({suggestion: z.string()})},
   prompt: `You are an expert agronomist for Punjab. Based on the user's conditions:
 - Region: {{{region}}}
@@ -125,12 +131,12 @@ const cropSuggestionFlow = ai.defineFlow(
     outputSchema: CropSuggestionOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
+    const { language, ...promptInput } = input;
+    const {output} = await prompt(promptInput);
     if (!output) {
         throw new Error('Failed to get suggestion.');
     }
     const { suggestion } = output;
-    const { language } = input;
 
     let textToSynthesize = suggestion;
     if (language === 'pa') {
