@@ -58,7 +58,14 @@ const toWav = async (
 const prompt = ai.definePrompt({
   name: 'aiPoweredAdvisoryPrompt',
   model: 'googleai/gemini-2.5-flash',
-  input: {schema: AiPoweredAdvisoryInputSchema},
+  input: {schema: z.object({
+    query: z.string(),
+    region: z.string(),
+    soilType: z.string(),
+    soilPh: z.string(),
+    rainfall: z.string(),
+    weatherData: z.string(),
+  })},
   output: {schema: z.object({advice: z.string()})},
   prompt: `You are an AI agricultural advisor providing guidance to farmers in Punjab, India.
 
@@ -119,12 +126,12 @@ const aiPoweredAdvisoryFlow = ai.defineFlow(
     outputSchema: AiPoweredAdvisoryOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
+    const { language, ...promptInput } = input;
+    const {output} = await prompt(promptInput);
     if (!output) {
         throw new Error('Failed to get advice.');
     }
     const { advice } = output;
-    const { language } = input;
 
     let textToSynthesize = advice;
     if (language === 'pa') {
