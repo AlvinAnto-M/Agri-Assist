@@ -34,9 +34,9 @@ export async function detectDisease(input: DetectDiseaseInput): Promise<DetectDi
   return detectDiseaseFlow(input);
 }
 
-const detectAndHealPrompt = ai.definePrompt({
-    name: 'detectAndHealPrompt',
-    model: 'googleai/gemini-2.5-flash-image-preview',
+const diagnosisPrompt = ai.definePrompt({
+    name: 'diagnosisPrompt',
+    model: 'googleai/gemini-2.5-flash',
     input: {schema: z.object({photoDataUri: z.string()})},
     output: {
       schema: z.object({
@@ -45,24 +45,30 @@ const detectAndHealPrompt = ai.definePrompt({
         soilRecommendations: z.string().describe('Actionable recommendations for improving soil health based on visual cues in the image. If no soil is visible or it looks healthy, state that.'),
       }),
     },
-    prompt: `You are an expert in crop diseases and soil health, specializing in agriculture in Punjab, India. You are also an expert photo editor.
+    prompt: `You are an expert in crop diseases and soil health, specializing in agriculture in Punjab, India.
 
-Analyze the provided user's image of a plant. Your task is two-fold:
-1.  **Analyze and Diagnose:**
-    *   **Diagnose Disease/Pest:** Identify any potential diseases or pests with precision.
-    *   **Recommend Pesticide:** If a disease or pest is found, suggest a specific and effective pesticide.
-    *   **Soil Recommendations:** Provide actionable recommendations for improving soil health.
-    *   Return this analysis as a JSON object.
+Analyze the provided user's image of a plant.
+*   **Diagnose Disease/Pest:** Identify any potential diseases or pests with precision.
+*   **Recommend Pesticide:** If a disease or pest is found, suggest a specific and effective pesticide.
+*   **Soil Recommendations:** Provide actionable recommendations for improving soil health.
 
-2.  **Generate a 'Healed' Image:**
-    *   You MUST generate a new, photorealistic 'healthy' version of this exact plant.
-    *   **Maintain Identity & Composition:** The generated image must be of the *same plant species* and preserve the *original camera angle, framing, lighting, and background*. Do not change the position of leaves or stems.
-    *   **'Heal' the Plant:** 'Heal' all visible disease symptoms (lesions, spots, wilting, discoloration) to make it look vibrant, green, and healthy.
-    *   The final image must look like a photo of the *exact same plant* at the *exact same moment*, but if it were perfectly healthy.
+Return this analysis as a JSON object.
 
-Image for analysis and healing: {{media url=photoDataUri}}`,
+Image for analysis: {{media url=photoDataUri}}`,
+});
+
+const recoveryPrompt = ai.definePrompt({
+    name: 'recoveryPrompt',
+    model: 'googleai/gemini-2.5-flash-image-preview',
+    input: {schema: z.object({photoDataUri: z.string()})},
+    prompt: `You are an expert photo editor. You will generate a new, photorealistic 'healthy' version of this exact plant.
+*   **Maintain Identity & Composition:** The generated image must be of the *same plant species* and preserve the *original camera angle, framing, lighting, and background*. Do not change the position of leaves or stems.
+*   **'Heal' the Plant:** 'Heal' all visible disease symptoms (lesions, spots, wilting, discoloration) to make it look vibrant, green, and healthy.
+*   The final image must look like a photo of the *exact same plant* at the *exact same moment*, but if it were perfectly healthy.
+
+Image for healing: {{media url=photoDataUri}}`,
     config: {
-        responseModalities: ['TEXT', 'IMAGE'],
+        responseModalities: ['IMAGE'],
     }
 });
 
@@ -138,15 +144,24 @@ const detectDiseaseFlow = ai.defineFlow(
   },
   async ({ photoDataUri, language }) => {
     
-    // Step 1: Get text diagnosis and generate recovery image in a single call
-    const { output, media } = await detectAndHealPrompt({ photoDataUri });
+    // Step 1: Get text diagnosis first, as it's more critical.
+    const { output } = await diagnosisPrompt({ photoDataUri });
     if (!output) {
       throw new Error('Failed to get text diagnosis.');
     }
     const { diseaseDiagnosis, pesticideRecommendation, soilRecommendations } = output;
-    const recoveryImage = media?.url || '';
 
-    // Step 2: Generate audio output
+    // Step 2: Attempt to generate recovery image, but don't fail the whole flow if it errors.
+    let recoveryImage = '';
+    try {
+        const { media } = await recoveryPrompt({ photoDataUri });
+        recoveryImage = media?.url || '';
+    } catch (error) {
+        console.error("Recovery image generation failed, proceeding without it.", error);
+        // This is not a fatal error, so we just log it and continue.
+    }
+
+    // Step 3: Generate audio output
     const textToSynthesize = `Disease Diagnosis: ${diseaseDiagnosis}. Pesticide Recommendation: ${pesticideRecommendation}. Soil Recommendations: ${soilRecommendations}.`;
     let textForAudio = textToSynthesize;
 
