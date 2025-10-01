@@ -120,8 +120,8 @@ const soilHealthRecommendationsFlow = ai.defineFlow(
     outputSchema: SoilHealthRecommendationsOutputSchema,
   },
   async input => {
-    const { photoDataUri, analysisResults, language } = input;
-    const {output} = await prompt({ photoDataUri, analysisResults });
+    const { language, ...promptInput } = input;
+    const {output} = await prompt(promptInput);
     if (!output) {
         throw new Error('Failed to get recommendations.');
     }
