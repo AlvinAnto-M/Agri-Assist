@@ -13,6 +13,7 @@ import {
   Tractor,
   Users,
   Building2,
+  Database,
 } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
@@ -27,6 +28,7 @@ const navItems = [
   { href: '/advisory', label: 'AI Advisory', icon: MessagesSquare },
   { href: '/community', label: 'Community Hub', icon: Users },
   { href: '/government-schemes', label: 'Govt. Schemes', icon: Building2 },
+  { href: '/db-viewer', label: 'Data Viewer', icon: Database },
 ];
 
 export function SidebarNav() {
